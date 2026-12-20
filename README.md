@@ -25,7 +25,8 @@ Tested on an iBook G4 (BCM4306 rev 3, Apple 106B:004E) running Mac OS 9:
 - [x] the `AirPort Extreme` application: networks in range, signal, AirPort
       on/off, remembered networks, passwords in the Keychain
 - [x] joins the last network at startup
-- [ ] speed: see [Known limitation](#known-limitation-speed)
+- [x] speed: about 270 KB/s in downloads, radio link at 24-48 Mbit/s
+      (see [Speed](#speed))
 - [ ] WEP and WPA enterprise (802.1X) are not supported
 
 ## Installation
@@ -103,8 +104,7 @@ which the driver reads when it starts. The driver cannot read the Keychain:
 `AirPort Extreme Startup` gives it the password at startup (and asks for the
 keychain password if the keychain is locked).
 
-The speed shown is the rate the radio link uses, not the speed you get
-(see below).
+The speed shown is the rate the radio link uses, not the speed you get.
 
 ## Reporting a problem
 
@@ -160,32 +160,20 @@ line; the application keeps the lines it does not manage.
 `OTCheck` lists the Open Transport ports, loads TCP/IP and prints the error
 it returns, if any.
 
-## Known limitation: speed
+## Speed
 
-The connection works but is slow (a few KB/s). The access point often does
-not hear the frames the card sends: the acknowledgements of the frames it
-receives, and sometimes the frames of the WPA handshake. It sends every
-frame several times and falls back to 1 Mbit/s; some phone hotspots give up
-and disconnect. Linux 3.2 on the same iBook, same place and same access
-point, runs at 24-36 Mbit/s.
+On the iBook G4 downloads reach about 270 KB/s, and the radio link runs at
+24 Mbit/s from the access point and 48 Mbit/s from the card.
 
-What has been ruled out so far, each with a test on the iBook:
-
-- DMA against PIO, chip interrupts against polling: same behaviour.
-- The firmware version (784.2 against 508.1084, the one Linux 3.2 used).
-- Which antenna receives and which one sends the acknowledgements.
-- The three radio setup values that b43 of Linux 3.2 writes differently
-  from 5.15 for this card (G PHY rev 2, radio 2050 rev 2), applied after
-  the initialization.
-- The "no slow clock" board flag, the Power Manager idling the processor,
-  the card's own MAC address against a locally administered one.
-- Signal strength: a phone hotspot next to the iBook (-20 dBm) has the
-  same problem.
-
-The Tester's expert mode (`2`) has the tools used for these measurements: a
-choice of firmware, an ARP and a ping test that count how many copies of
-each frame the access point had to send, different ways of serving the
-card, and a record of the register accesses. Help is welcome.
+In release 1.0d3 the connection was slow (a few KB/s): the access point did
+not hear the card's acknowledgements, sent every frame several times and
+fell back to 1 Mbit/s. [evan-luther](https://github.com/evan-luther) found
+the cause with a capture from a second computer
+([#1](https://github.com/SimoSbara/airport-extreme-macos9/pull/1)): the
+initial values of the firmware do not set three masks of the transmit
+modify engine (registers 0x58A, 0x58C and 0x58E), so every ACK and CTS went
+out with a wrong receiver address. The driver now sets them when the
+interface goes up.
 
 ## Building from source
 

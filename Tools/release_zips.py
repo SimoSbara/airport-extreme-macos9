@@ -45,8 +45,6 @@ Decode the .bin files with StuffIt Expander, then:
    ("Ethernet Slot B" on an iBook G4), open AirPort Extreme and join your
    network.
 
-Known limitation: the connection works but is slow (a few KB/s).
-
 Problems: open AirPortStatus and attach "AirPort Extreme Report.txt" to an
 issue on the project page. Free software, GNU GPL version 2.
 """.format(v=VERSION)

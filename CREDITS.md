@@ -57,3 +57,10 @@ including the Multiversal Interfaces and the native driver support.
 
 Mac OS 9 port by SimoSbara. The compatibility layer, the Mac OS 9 glue and
 the tools were written with the assistance of Claude (Anthropic).
+
+## Contributors
+
+- [evan-luther](https://github.com/evan-luther): found why the access
+  point did not hear the card's acknowledgements (the receiver-address
+  masks of the ACK and CTS frames) and fixed it, tested on a PowerBook G4
+  12" ([#1](https://github.com/SimoSbara/airport-extreme-macos9/pull/1)).
